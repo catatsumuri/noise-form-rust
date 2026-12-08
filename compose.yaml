@@ -1,0 +1,40 @@
+services:
+    app:
+        build:
+            context: .devcontainer
+            args:
+                UID: ${UID:-1000}
+                GID: ${GID:-1000}
+        command: sleep infinity
+        init: true
+        volumes:
+            - .:/workspace
+            - node-modules:/workspace/node_modules
+            - target:/workspace/target
+            - cargo:/usr/local/cargo
+        environment:
+            SERVER_HOST: 0.0.0.0
+        ports:
+            - '127.0.0.1:${APP_PORT:-8000}:8000'
+            - '127.0.0.1:${VITE_PORT:-5173}:5173'
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    postgres:
+        image: postgres:18
+        environment:
+            POSTGRES_DB: laravel
+            POSTGRES_HOST_AUTH_METHOD: trust
+        volumes:
+            - postgres:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'laravel']
+            interval: 2s
+            retries: 30
+
+volumes:
+    node-modules:
+    target:
+    cargo:
+    postgres:

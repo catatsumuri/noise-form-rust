@@ -1,0 +1,14 @@
+{
+    "name": "noise-form-rust",
+    "dockerComposeFile": "../compose.yaml",
+    "service": "app",
+    "workspaceFolder": "/workspace",
+    "remoteUser": "dev",
+    "forwardPorts": [8000, 5173],
+    "postCreateCommand": "test -f .env || cp .env.example .env; npm ci",
+    "customizations": {
+        "vscode": {
+            "extensions": ["rust-lang.rust-analyzer", "bradlc.vscode-tailwindcss"]
+        }
+    }
+}
