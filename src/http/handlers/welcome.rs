@@ -62,10 +62,7 @@ pub async fn show(request: Request) -> laravel::Result<Page> {
         })
         .collect();
 
-    let inquiry_sent = request
-        .session()?
-        .get::<bool>("inquiry_sent")
-        .unwrap_or(false);
+    let inquiry_sent = request.session()?.get::<bool>("inquiry_sent").unwrap_or(false);
 
     Ok(inertia::render(
         "welcome",

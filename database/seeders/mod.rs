@@ -26,11 +26,7 @@ pub async fn database() -> laravel::Result<()> {
 
     for (slug, article) in &articles {
         // Re-running the seeder keeps existing rows, as in the PHP seeder.
-        if Update::query()
-            .filter(Update::slug.eq(slug.as_str()))
-            .exists()
-            .await?
-        {
+        if Update::query().filter(Update::slug.eq(slug.as_str())).exists().await? {
             continue;
         }
 
