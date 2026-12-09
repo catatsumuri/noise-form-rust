@@ -1,0 +1,58 @@
+name: Build deployment artifact
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: ubuntu-24.04-arm
+        container: rust:1.99-slim-trixie
+        defaults:
+            run:
+                shell: bash
+        env:
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            CARGO_INCREMENTAL: 0
+            ARTIFACT_NAME: noise-form-rust-debian13-arm64-${{ github.sha }}
+        steps:
+            - name: Install build tools
+              run: |
+                  apt-get update
+                  apt-get install -y --no-install-recommends build-essential ca-certificates cmake git libssl-dev pkg-config zstd
+
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Build frontend assets
+              run: |
+                  npm ci
+                  npm run build
+
+            - name: Build release binary
+              run: cargo build --release --locked --bin noise-form-rust
+
+            - name: Package deployment files
+              run: |
+                  test -s public/build/manifest.json
+                  install -Dm755 target/release/noise-form-rust dist/noise-form-rust
+                  mkdir -p dist/public dist/resources dist/storage/app dist/storage/logs
+                  cp -a public/. dist/public/
+                  cp -a resources/views dist/resources/
+                  (cd dist && ./noise-form-rust --help)
+                  tar --exclude=./public/hot -czf "$ARTIFACT_NAME.tar.gz" -C dist .
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: ${{ env.ARTIFACT_NAME }}
+                  path: ${{ env.ARTIFACT_NAME }}.tar.gz
+                  if-no-files-found: error
+                  compression-level: 0
