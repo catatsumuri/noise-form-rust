@@ -42,8 +42,6 @@ const services = [
 export default function Welcome({ updates, inquirySent = false }: { updates: UpdateSummary[]; inquirySent?: boolean }) {
     return (
         <main id="top" className="min-h-screen overflow-x-hidden bg-[#0b0b0b] font-sans text-[#f4f1eb] antialiased">
-            <title>NOISE / FORM — Creative Technology Studio</title>
-
             <header className="fixed inset-x-0 top-0 z-[9999] mx-auto flex w-full max-w-[1440px] items-center justify-between gap-5 border-b border-white/5 bg-gradient-to-b from-[#0b0b0b]/70 to-[#0b0b0b]/20 px-6 py-6 backdrop-blur-md supports-[backdrop-filter]:bg-[#0b0b0b]/30 sm:px-10 lg:px-16 lg:py-7">
                 <a href="#top" className="text-lg font-bold tracking-[-0.07em]">
                     NOISE / FORM<span className="align-top text-[10px]">®</span>
